@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planificació de Producció · PIME</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #151820;
+  --surface2: #1e2230;
+  --border: #2a2f3d;
+  --accent: #4a9eff;
+  --accent2: #00e5a0;
+  --red: #ff4d6a;
+  --yellow: #ffcc44;
+  --green: #00e5a0;
+  --text: #e8ecf5;
+  --text2: #8892a4;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --sidebar-w: 220px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+/* SIDEBAR */
+#sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  z-index: 100;
+  overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo .company { font-size: 11px; letter-spacing: 2px; color: var(--text2); text-transform: uppercase; font-family: var(--mono); }
+.sidebar-logo .title { font-size: 15px; font-weight: 700; color: var(--text); margin-top: 4px; }
+.sidebar-logo .subtitle { font-size: 10px; color: var(--accent); font-family: var(--mono); margin-top: 2px; }
+
+.nav-section { padding: 16px 12px 8px; }
+.nav-section-label { font-size: 9px; letter-spacing: 2px; color: var(--text2); text-transform: uppercase; font-family: var(--mono); padding: 0 8px; margin-bottom: 6px; }
+.nav-btn {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 9px 12px;
+  background: none; border: none; border-radius: 6px;
+  color: var(--text2); cursor: pointer; text-align: left;
+  font-family: var(--sans); font-size: 13px; font-weight: 400;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+}
+.nav-btn:hover { background: var(--surface2); color: var(--text); }
+.nav-btn.active { background: rgba(74,158,255,0.12); color: var(--accent); font-weight: 600; }
+.nav-btn .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+.nav-btn .nav-badge {
+  margin-left: auto;
+  font-size: 10px; font-family: var(--mono);
+  background: var(--surface2); color: var(--text2);
+  padding: 2px 6px; border-radius: 10px;
+}
+.nav-btn.active .nav-badge { background: rgba(74,158,255,0.2); color: var(--accent); }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 10px; color: var(--text2); font-family: var(--mono);
+  line-height: 1.6;
+}
+
+/* MAIN */
+#main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title { font-size: 18px; font-weight: 700; }
+.topbar-date { font-family: var(--mono); font-size: 11px; color: var(--text2); margin-left: auto; }
+
+.content { padding: 28px 32px; flex: 1; }
+
+/* SECTION */
+.section { display: none; animation: fadeIn 0.2s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+.section-header { margin-bottom: 24px; }
+.section-header h2 { font-size: 22px; font-weight: 700; }
+.section-header p { color: var(--text2); font-size: 13px; margin-top: 4px; }
+
+/* CARDS ROW */
+.cards-row { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  flex: 1; min-width: 160px;
+}
+.kpi-card .kpi-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text2); font-family: var(--mono); }
+.kpi-card .kpi-value { font-size: 28px; font-weight: 700; font-family: var(--mono); margin-top: 6px; }
+.kpi-card .kpi-sub { font-size: 11px; color: var(--text2); margin-top: 4px; }
+.kpi-card.red { border-color: rgba(255,77,106,0.3); }
+.kpi-card.green { border-color: rgba(0,229,160,0.3); }
+.kpi-card.yellow { border-color: rgba(255,204,68,0.3); }
+.kpi-card.blue { border-color: rgba(74,158,255,0.3); }
+.kpi-card.red .kpi-value { color: var(--red); }
+.kpi-card.green .kpi-value { color: var(--green); }
+.kpi-card.yellow .kpi-value { color: var(--yellow); }
+.kpi-card.blue .kpi-value { color: var(--accent); }
+
+/* TABLES */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 24px; }
+.table-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.table-head h3 { font-size: 14px; font-weight: 600; }
+.table-head .table-hint { font-size: 11px; color: var(--text2); }
+
+table { width: 100%; border-collapse: collapse; }
+th { background: rgba(255,255,255,0.03); color: var(--text2); font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; font-family: var(--mono); padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+td { padding: 11px 16px; font-size: 13px; border-bottom: 1px solid rgba(42,47,61,0.5); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-family: var(--mono); font-weight: 600;
+  padding: 3px 10px; border-radius: 20px;
+}
+.badge.red { background: rgba(255,77,106,0.15); color: var(--red); }
+.badge.green { background: rgba(0,229,160,0.12); color: var(--green); }
+.badge.yellow { background: rgba(255,204,68,0.12); color: var(--yellow); }
+.badge.blue { background: rgba(74,158,255,0.12); color: var(--accent); }
+
+/* PROGRESS BAR */
+.bar-wrap { background: var(--surface2); border-radius: 4px; height: 6px; width: 100%; min-width: 80px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+.bar-fill.green { background: var(--green); }
+.bar-fill.yellow { background: var(--yellow); }
+.bar-fill.red { background: var(--red); }
+
+/* GANTT */
+.gantt-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 24px; }
+.gantt-controls { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.gantt-controls h3 { font-size: 14px; font-weight: 600; margin-right: 8px; }
+.gantt-filter-btn {
+  padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border);
+  background: none; color: var(--text2); cursor: pointer; font-size: 12px;
+  font-family: var(--sans); transition: all 0.15s;
+}
+.gantt-filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+.gantt-filter-btn.active { background: rgba(74,158,255,0.12); border-color: var(--accent); color: var(--accent); }
+
+.gantt-body { overflow-x: auto; }
+.gantt-grid { min-width: 900px; }
+.gantt-header-row { display: flex; border-bottom: 1px solid var(--border); }
+.gantt-label-col { width: 200px; min-width: 200px; padding: 10px 16px; font-size: 10px; color: var(--text2); font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase; border-right: 1px solid var(--border); }
+.gantt-days { flex: 1; display: flex; }
+.gantt-day-header { flex: 1; text-align: center; font-size: 9px; font-family: var(--mono); color: var(--text2); padding: 6px 2px; border-right: 1px solid rgba(42,47,61,0.3); }
+.gantt-day-header.weekend { color: rgba(136,146,164,0.4); }
+.gantt-day-header.today { color: var(--accent); font-weight: 600; }
+.gantt-row { display: flex; border-bottom: 1px solid rgba(42,47,61,0.4); min-height: 40px; }
+.gantt-row:last-child { border-bottom: none; }
+.gantt-row-label { width: 200px; min-width: 200px; padding: 10px 16px; font-size: 12px; border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; }
+.gantt-row-label .row-main { font-weight: 600; }
+.gantt-row-label .row-sub { font-size: 10px; color: var(--text2); font-family: var(--mono); margin-top: 2px; }
+.gantt-cells { flex: 1; display: flex; position: relative; align-items: center; }
+.gantt-cell { flex: 1; height: 100%; border-right: 1px solid rgba(42,47,61,0.3); }
+.gantt-cell.weekend { background: rgba(42,47,61,0.2); }
+.gantt-cell.today-col { background: rgba(74,158,255,0.06); }
+.gantt-bar {
+  position: absolute;
+  height: 22px; border-radius: 4px;
+  display: flex; align-items: center; padding: 0 8px;
+  font-size: 10px; font-family: var(--mono); font-weight: 600;
+  white-space: nowrap; overflow: hidden;
+  z-index: 5; cursor: default;
+  transition: filter 0.15s;
+}
+.gantt-bar:hover { filter: brightness(1.2); }
+.gantt-bar.c260288 { background: rgba(255,77,106,0.7); color: #fff; }
+.gantt-bar.c252411 { background: rgba(255,153,0,0.7); color: #fff; }
+.gantt-bar.c260304 { background: rgba(255,204,68,0.7); color: #111; }
+.gantt-bar.c251748 { background: rgba(74,158,255,0.7); color: #fff; }
+.gantt-bar.c260272 { background: rgba(0,229,160,0.7); color: #111; }
+.gantt-deadline { position: absolute; width: 2px; background: var(--red); z-index: 10; top: 0; bottom: 0; }
+.gantt-deadline-label { position: absolute; top: -18px; font-size: 9px; color: var(--red); font-family: var(--mono); white-space: nowrap; transform: translateX(-50%); }
+
+/* WORKER CHART */
+.worker-bars { display: flex; flex-direction: column; gap: 14px; }
+.worker-bar-row { display: flex; align-items: center; gap: 14px; }
+.worker-name { width: 70px; font-size: 12px; font-family: var(--mono); color: var(--text2); }
+.worker-bar-bg { flex: 1; background: var(--surface2); border-radius: 4px; height: 20px; position: relative; overflow: hidden; }
+.worker-bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding: 0 8px; font-size: 10px; font-family: var(--mono); font-weight: 600; transition: width 0.6s; }
+.worker-pct { width: 45px; font-size: 11px; font-family: var(--mono); text-align: right; }
+
+/* ALERT BOX */
+.alert { border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; display: flex; gap: 12px; align-items: flex-start; }
+.alert.red { background: rgba(255,77,106,0.1); border: 1px solid rgba(255,77,106,0.25); }
+.alert.green { background: rgba(0,229,160,0.08); border: 1px solid rgba(0,229,160,0.2); }
+.alert.yellow { background: rgba(255,204,68,0.08); border: 1px solid rgba(255,204,68,0.2); }
+.alert .alert-icon { font-size: 18px; margin-top: 1px; }
+.alert .alert-body .alert-title { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.alert .alert-body .alert-text { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+/* DAY PLANNER */
+.day-grid { display: grid; gap: 12px; }
+.day-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.day-card .day-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.day-card .day-header .day-date { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.day-card .day-header .day-weekday { font-size: 11px; color: var(--text2); }
+.day-card .day-header .day-total { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--accent); }
+.day-card .day-body { padding: 10px 16px; }
+.worker-day-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(42,47,61,0.4); font-size: 12px; }
+.worker-day-row:last-child { border-bottom: none; }
+.worker-day-name { width: 65px; font-family: var(--mono); color: var(--text2); }
+.worker-day-tasks { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; }
+.task-chip {
+  font-size: 10px; font-family: var(--mono); padding: 2px 8px;
+  border-radius: 3px; white-space: nowrap;
+}
+.task-chip.tall { background: rgba(74,158,255,0.15); color: var(--accent); }
+.task-chip.doblat { background: rgba(0,229,160,0.12); color: var(--green); }
+.task-chip.sol_fil { background: rgba(255,153,0,0.12); color: #ff9900; }
+.task-chip.sol_robot { background: rgba(200,100,255,0.12); color: #c864ff; }
+.task-chip.sol_tig { background: rgba(255,77,106,0.12); color: var(--red); }
+.task-chip.muntatge { background: rgba(255,204,68,0.12); color: var(--yellow); }
+.task-chip.munt_plastic { background: rgba(255,255,255,0.08); color: var(--text2); }
+.worker-day-hrs { font-family: var(--mono); font-size: 11px; color: var(--text2); min-width: 40px; text-align: right; }
+
+/* SKILL TABLE BAR */
+.skill-diff { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.skill-diff.ok { color: var(--green); }
+.skill-diff.warn { color: var(--red); }
+
+/* TABS */
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+.tab-btn {
+  padding: 8px 18px; background: none; border: none; cursor: pointer;
+  font-size: 13px; font-family: var(--sans); color: var(--text2);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: all 0.15s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* DATE FILTER */
+.date-filter-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.date-filter-btn {
+  padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border);
+  background: none; color: var(--text2); cursor: pointer; font-size: 12px;
+  font-family: var(--sans); transition: all 0.15s;
+}
+.date-filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+.date-filter-btn.active { background: rgba(74,158,255,0.12); border-color: var(--accent); color: var(--accent); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  #sidebar { width: 100%; height: auto; position: relative; }
+  #main { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="company">PIME · Producció</div>
+    <div class="title">PlanPro</div>
+    <div class="subtitle">v2026.03</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Visió General</div>
+    <button class="nav-btn active" onclick="showSection('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Comandes</div>
+    <button class="nav-btn" onclick="showSection('comandes')">
+      <span class="nav-icon">📋</span> Estat Comandes
+      <span class="nav-badge">5</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('detall')">
+      <span class="nav-icon">🔍</span> Detall per Tasca
+    </button>
+    <button class="nav-btn" onclick="showSection('gantt')">
+      <span class="nav-icon">📅</span> Gantt
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Recursos</div>
+    <button class="nav-btn" onclick="showSection('treballadors')">
+      <span class="nav-icon">👷</span> Treballadors
+    </button>
+    <button class="nav-btn" onclick="showSection('habilitats')">
+      <span class="nav-icon">🏭</span> Habilitats
+    </button>
+    <button class="nav-btn" onclick="showSection('plandia')">
+      <span class="nav-icon">🗓️</span> Pla Dia a Dia
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Anàlisi</div>
+    <button class="nav-btn" onclick="showSection('recomanacions')">
+      <span class="nav-icon">🧠</span> Recomanacions
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    Data referència<br>28/03/2026<br><br>
+    9 treballadors<br>5 comandes actives
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard · Resum Executiu</div>
+    <div class="topbar-date">28 de març 2026 · Setmana 13</div>
+  </div>
+  <div class="content">
+
+    <!-- =========== DASHBOARD =========== -->
+    <div class="section active" id="sec-dashboard">
+      <div class="section-header">
+        <h2>Resum Executiu</h2>
+        <p>Visió general de l'estat de totes les comandes i la capacitat del taller</p>
+      </div>
+
+      <div class="cards-row">
+        <div class="kpi-card red">
+          <div class="kpi-label">Retard Crític</div>
+          <div class="kpi-value">2</div>
+          <div class="kpi-sub">Comandes fora de termini</div>
+        </div>
+        <div class="kpi-card yellow">
+          <div class="kpi-label">En Risc</div>
+          <div class="kpi-value">1</div>
+          <div class="kpi-sub">Justa per data d'entrega</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">A Temps</div>
+          <div class="kpi-value">2</div>
+          <div class="kpi-sub">Comandes dins termini</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Hores Totals</div>
+          <div class="kpi-value">751h</div>
+          <div class="kpi-sub">Demanda total de producció</div>
+        </div>
+      </div>
+
+      <div class="alert red">
+        <div class="alert-icon">🔴</div>
+        <div class="alert-body">
+          <div class="alert-title">ALERTA: Comanda 260288 ja en retard</div>
+          <div class="alert-text">Data d'entrega 26/03/2026 ja superada. Data de finalització estimada: 30/03/2026 (4 dies de retard). Client: FAVEGA EQUIPAMIENTOS. Cal contactar el client immediatament.</div>
+        </div>
+      </div>
+
+      <div class="alert red">
+        <div class="alert-icon">🔴</div>
+        <div class="alert-body">
+          <div class="alert-title">ALERTA GREU: Comanda 252411 — 332h en 5 dies laborals</div>
+          <div class="alert-text">La comanda 252411 (FAVEGA) requereix 332h de treball però l'entrega és el 02/04/2026. El coll d'ampolla és el MUNTATGE (187h). Finalització estimada: 30/04/2026 — 28 dies de retard. Necessita reforç urgent a muntatge (PEP, VICTOR ja saturats).</div>
+        </div>
+      </div>
+
+      <div class="alert yellow">
+        <div class="alert-icon">🟡</div>
+        <div class="alert-body">
+          <div class="alert-title">RISC: Comanda 260304 (GANAPEN) — Data límit 08/04/2026</div>
+          <div class="alert-text">Finalització estimada el mateix dia de l'entrega. Qualsevol incidència causarà retard. Recomanem revisar la seqüència i prioritzar Tall i Soldadura TIG primer.</div>
+        </div>
+      </div>
+
+      <div class="alert green">
+        <div class="alert-icon">🟢</div>
+        <div class="alert-body">
+          <div class="alert-title">OK: Comandes 251748 i 260272 ben planificades</div>
+          <div class="alert-text">AGROPAL (entrega 29/05) s'acabaria el 21/04 — 38 dies de marge. RAESGRA (entrega 27/06) s'acabaria el 14/04 — 74 dies de marge. Capacitat sobrant disponible per noves comandes.</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-head"><h3>Resum per Comanda</h3></div>
+        <table>
+          <tr><th>Comanda</th><th>Client</th><th>Entrega</th><th>Hores requer.</th><th>Fi estimada</th><th>Dies ±</th><th>Estat</th></tr>
+          <tr>
+            <td><strong>260288</strong></td><td>FAVEGA</td><td>26/03/2026</td><td>19h</td><td>30/03/2026</td>
+            <td style="color:var(--red);font-family:var(--mono)">+4</td>
+            <td><span class="badge red">🔴 RETARD</span></td>
+          </tr>
+          <tr>
+            <td><strong>252411</strong></td><td>FAVEGA</td><td>02/04/2026</td><td>332h</td><td>30/04/2026</td>
+            <td style="color:var(--red);font-family:var(--mono)">+28</td>
+            <td><span class="badge red">🔴 RETARD</span></td>
+          </tr>
+          <tr>
+            <td><strong>260304</strong></td><td>GANAPEN</td><td>08/04/2026</td><td>63h</td><td>08/04/2026</td>
+            <td style="color:var(--yellow);font-family:var(--mono)">0</td>
+            <td><span class="badge yellow">🟡 EN RISC</span></td>
+          </tr>
+          <tr>
+            <td><strong>251748</strong></td><td>AGROPAL</td><td>29/05/2026</td><td>329h</td><td>21/04/2026</td>
+            <td style="color:var(--green);font-family:var(--mono)">-38</td>
+            <td><span class="badge green">🟢 A TEMPS</span></td>
+          </tr>
+          <tr>
+            <td><strong>260272</strong></td><td>RAESGRA</td><td>27/06/2026</td><td>8h</td><td>14/04/2026</td>
+            <td style="color:var(--green);font-family:var(--mono)">-74</td>
+            <td><span class="badge green">🟢 A TEMPS</span></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- =========== COMANDES =========== -->
+    <div class="section" id="sec-comandes">
+      <div class="section-header">
+        <h2>Estat de Comandes</h2>
+        <p>Totes les comandes actives amb el detall de referències i hores</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('comandes','all')">Totes (5)</button>
+        <button class="tab-btn" onclick="showTab('comandes','retard')">🔴 Retard (2)</button>
+        <button class="tab-btn" onclick="showTab('comandes','risc')">🟡 En Risc (1)</button>
+        <button class="tab-btn" onclick="showTab('comandes','ok')">🟢 A Temps (2)</button>
+      </div>
+
+      <div class="tab-pane active" id="comandes-all">
+        <!-- 260288 -->
+        <div class="table-wrap" style="border-color:rgba(255,77,106,0.3)">
+          <div class="table-head">
+            <h3>Comanda 260288 · FAVEGA EQUIPAMIENTOS S.L.</h3>
+            <span class="badge red">🔴 RETARD · +4 dies</span>
+          </div>
+          <table>
+            <tr><th>Referència</th><th>Descripció</th><th>Units</th><th>Tall</th><th>Doblat</th><th>Sol.TIG</th><th>Muntatge</th><th>TOTAL</th></tr>
+            <tr><td>000.135.019</td><td>Humidificador ECO 1,8x1,5x0,3m</td><td>13</td><td>2.2h</td><td>3.2h</td><td>3.2h</td><td>4.3h</td><td><strong>12.9h</strong></td></tr>
+            <tr><td>000.135.032</td><td>Humidificador ECO 2,4x2x0,3m</td><td>6</td><td>1.0h</td><td>1.5h</td><td>1.5h</td><td>2.0h</td><td><strong>6.0h</strong></td></tr>
+            <tr style="background:rgba(255,255,255,0.03)"><td colspan="7"><strong>TOTAL COMANDA</strong></td><td><strong>19.0h</strong></td></tr>
+          </table>
+        </div>
+
+        <!-- 252411 -->
+        <div class="table-wrap" style="border-color:rgba(255,77,106,0.3)">
+          <div class="table-head">
+            <h3>Comanda 252411 · FAVEGA EQUIPAMIENTOS S.L.</h3>
+            <span class="badge red">🔴 RETARD · +28 dies</span>
+          </div>
+          <table>
+            <tr><th>Referència</th><th>Descripció</th><th>Units</th><th>Tall</th><th>Doblat</th><th>Sol.TIG</th><th>Muntatge</th><th>TOTAL</th></tr>
+            <tr><td>000.147.180</td><td>Tolva INOX Lineal 8 Boques Simple</td><td>24</td><td>6.0h</td><td>8.0h</td><td>6.0h</td><td>24.0h</td><td><strong>44.0h</strong></td></tr>
+            <tr><td>000.147.280</td><td>Tolva INOX Lineal 8 Boques Doble</td><td>144</td><td>36.0h</td><td>52.8h</td><td>36.0h</td><td>163.2h</td><td><strong>288.0h</strong></td></tr>
+            <tr style="background:rgba(255,255,255,0.03)"><td colspan="7"><strong>TOTAL COMANDA</strong></td><td><strong style="color:var(--red)">332.0h ⚠️</strong></td></tr>
+          </table>
+        </div>
+
+        <!-- 260304 -->
+        <div class="table-wrap" style="border-color:rgba(255,204,68,0.3)">
+          <div class="table-head">
+            <h3>Comanda 260304 · GANAPEN, SL</h3>
+            <span class="badge yellow">🟡 EN RISC · 0 dies marge</span>
+          </div>
+          <table>
+            <tr><th>Referència</th><th>Descripció</th><th>Units</th><th>Tall</th><th>Doblat</th><th>Sol.TIG</th><th>Muntatge</th><th>TOTAL</th></tr>
+            <tr><td>000.131.002</td><td>Humidificador Integral 1,2x1x0,3m</td><td>2</td><td>0.3h</td><td>0.5h</td><td>0.5h</td><td>1.7h</td><td><strong>3.0h</strong></td></tr>
+            <tr><td>000.131.010</td><td>Humidificador Integral 1,8x1x0,3m</td><td>23</td><td>3.8h</td><td>5.8h</td><td>5.8h</td><td>19.2h</td><td><strong>34.5h</strong></td></tr>
+            <tr><td>000.131.015</td><td>Humidificador Integral 1,8x1,5x0,4m</td><td>17</td><td>2.8h</td><td>4.2h</td><td>4.2h</td><td>14.2h</td><td><strong>25.5h</strong></td></tr>
+            <tr style="background:rgba(255,255,255,0.03)"><td colspan="7"><strong>TOTAL COMANDA</strong></td><td><strong>63.0h</strong></td></tr>
+          </table>
+        </div>
+
+        <!-- 251748 -->
+        <div class="table-wrap" style="border-color:rgba(0,229,160,0.2)">
+          <div class="table-head">
+            <h3>Comanda 251748 · AGROPAL SL</h3>
+            <span class="badge green">🟢 A TEMPS · -38 dies marge</span>
+          </div>
+          <table>
+            <tr><th>Referència</th><th>Descripció</th><th>Units</th><th>Tall</th><th>Doblat</th><th>Sol.Fil</th><th>Sol.Rob</th><th>Sol.TIG</th><th>Muntatge</th><th>TOTAL</th></tr>
+            <tr><td>000.021.107</td><td>Grapa INOX Subjecció 2 Tubs</td><td>120</td><td>4.0h</td><td>16.0h</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>20.0h</strong></td></tr>
+            <tr><td>000.021.115</td><td>Grapa C INOX Subjecció Tub</td><td>16</td><td>0.3h</td><td>0.3h</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>0.5h</strong></td></tr>
+            <tr><td>000.022.441</td><td>Abeurador INOX Deslletament</td><td>136</td><td>4.5h</td><td>11.3h</td><td>4.5h</td><td>11.3h</td><td>—</td><td>—</td><td><strong>31.7h</strong></td></tr>
+            <tr><td>000.112.754</td><td>U INOX 700x35 Fixació paret</td><td>32</td><td>1.1h</td><td>2.7h</td><td>4.3h</td><td>—</td><td>—</td><td>—</td><td><strong>8.0h</strong></td></tr>
+            <tr><td>000.112.781</td><td>U INOX 700x35 Ganxo</td><td>272</td><td>4.5h</td><td>4.5h</td><td>36.3h</td><td>—</td><td>—</td><td>45.3h</td><td><strong>90.7h</strong></td></tr>
+            <tr><td>000.112.782</td><td>U INOX 700x35 Xapa</td><td>74</td><td>1.2h</td><td>7.4h</td><td>9.9h</td><td>—</td><td>—</td><td>—</td><td><strong>18.5h</strong></td></tr>
+            <tr><td>000.112.783</td><td>U INOX 700x35 Xapa Soldada</td><td>64</td><td>1.1h</td><td>6.4h</td><td>8.5h</td><td>—</td><td>—</td><td>—</td><td><strong>16.0h</strong></td></tr>
+            <tr><td>000.112.784</td><td>U INOX 700x15 Xapa Paret</td><td>6</td><td>0.1h</td><td>0.1h</td><td>0.8h</td><td>—</td><td>—</td><td>—</td><td><strong>1.0h</strong></td></tr>
+            <tr><td>000.147.190</td><td>Tolva INOX 9 Boques Simple</td><td>8</td><td>2.0h</td><td>2.7h</td><td>—</td><td>—</td><td>2.0h</td><td>8.0h</td><td><strong>14.7h</strong></td></tr>
+            <tr><td>000.147.291</td><td>Tolva INOX 9 Boques Doble</td><td>64</td><td>16.0h</td><td>23.5h</td><td>—</td><td>—</td><td>16.0h</td><td>72.5h</td><td><strong>128.0h</strong></td></tr>
+            <tr style="background:rgba(255,255,255,0.03)"><td colspan="9"><strong>TOTAL COMANDA</strong></td><td><strong>329.1h</strong></td></tr>
+          </table>
+        </div>
+
+        <!-- 260272 -->
+        <div class="table-wrap" style="border-color:rgba(0,229,160,0.2)">
+          <div class="table-head">
+            <h3>Comanda 260272 · RAESGRA S.L.</h3>
+            <span class="badge green">🟢 A TEMPS · -74 dies marge</span>
+          </div>
+          <table>
+            <tr><th>Referència</th><th>Descripció</th><th>Units</th><th>Tall</th><th>Doblat</th><th>Sol.TIG</th><th>Muntatge</th><th>M.Plàstic</th><th>TOTAL</th></tr>
+            <tr><td>000.301.411</td><td>Arc Desinfecció Tubular Complet</td><td>2</td><td>0.3h</td><td>0.7h</td><td>0.8h</td><td>2.3h</td><td>3.8h</td><td><strong>8.0h</strong></td></tr>
+            <tr style="background:rgba(255,255,255,0.03)"><td colspan="8"><strong>TOTAL COMANDA</strong></td><td><strong>8.0h</strong></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="comandes-retard">
+        <div class="alert red"><div class="alert-icon">🔴</div><div class="alert-body"><div class="alert-title">260288 · FAVEGA — Retard +4 dies</div><div class="alert-text">Entrega 26/03/2026. Fi estimada 30/03/2026. 19h de feina. Les tasques de Tall i Doblat ja s'haurien acabat.</div></div></div>
+        <div class="alert red"><div class="alert-icon">🔴</div><div class="alert-body"><div class="alert-title">252411 · FAVEGA — Retard +28 dies</div><div class="alert-text">Entrega 02/04/2026. Fi estimada 30/04/2026. 332h de feina — el Muntatge és el coll d'ampolla amb 187h. Calen reforços urgents a muntatge (ALEX, PEP, VICTOR).</div></div></div>
+      </div>
+      <div class="tab-pane" id="comandes-risc">
+        <div class="alert yellow"><div class="alert-icon">🟡</div><div class="alert-body"><div class="alert-title">260304 · GANAPEN — 0 dies de marge</div><div class="alert-text">Entrega 08/04/2026. Fi estimada 08/04/2026. 63h de feina. Sense cap marge per incidències. Recomanem prioritzar-la davant la 252411 si cal.</div></div></div>
+      </div>
+      <div class="tab-pane" id="comandes-ok">
+        <div class="alert green"><div class="alert-icon">🟢</div><div class="alert-body"><div class="alert-title">251748 · AGROPAL — 38 dies de marge</div><div class="alert-text">329h. Entrega 29/05, acabaria el 21/04. Molt ben planificada.</div></div></div>
+        <div class="alert green"><div class="alert-icon">🟢</div><div class="alert-body"><div class="alert-title">260272 · RAESGRA — 74 dies de marge</div><div class="alert-text">8h. Entrega 27/06, acabaria el 14/04. Comanda petita sense problemes.</div></div></div>
+      </div>
+    </div>
+
+    <!-- =========== DETALL TASQUES =========== -->
+    <div class="section" id="sec-detall">
+      <div class="section-header">
+        <h2>Detall per Tasca i Referència</h2>
+        <p>Hores per tasca de cada comanda, amb responsable assignat i estat</p>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><h3>Planificació Detallada per Tasca</h3><span class="table-hint">Hores = minuts/60</span></div>
+        <table>
+          <tr><th>Comanda</th><th>Referència</th><th>Tasca</th><th>Responsable</th><th>Hores</th><th>Fi Estimada</th><th>Estat</th></tr>
+          <tr><td>260288</td><td>000.135.019</td><td><span class="task-chip tall">Tall</span></td><td>BABA</td><td>2.2h</td><td>30/03</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>260288</td><td>000.135.019</td><td><span class="task-chip doblat">Doblat</span></td><td>AZIZ</td><td>3.2h</td><td>30/03</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>260288</td><td>000.135.019</td><td><span class="task-chip sol_tig">Sol.TIG</span></td><td>ADRIA</td><td>3.2h</td><td>30/03</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>260288</td><td>000.135.019</td><td><span class="task-chip muntatge">Muntatge</span></td><td>VICTOR</td><td>4.3h</td><td>30/03</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>260288</td><td>000.135.032</td><td><span class="task-chip tall">Tall</span></td><td>BABA</td><td>1.0h</td><td>30/03</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>260288</td><td>000.135.032</td><td><span class="task-chip doblat">Doblat</span></td><td>AZIZ</td><td>1.5h</td><td>30/03</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>260288</td><td>000.135.032</td><td><span class="task-chip sol_tig">Sol.TIG</span></td><td>ADRIA</td><td>1.5h</td><td>30/03</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>260288</td><td>000.135.032</td><td><span class="task-chip muntatge">Muntatge</span></td><td>VICTOR</td><td>2.0h</td><td>30/03</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>252411</td><td>000.147.180</td><td><span class="task-chip tall">Tall</span></td><td>BABA</td><td>6.0h</td><td>31/03</td><td><span class="badge green">🟢 Ok</span></td></tr>
+          <tr><td>252411</td><td>000.147.180</td><td><span class="task-chip doblat">Doblat</span></td><td>AZIZ</td><td>8.0h</td><td>31/03</td><td><span class="badge green">🟢 Ok</span></td></tr>
+          <tr><td>252411</td><td>000.147.180</td><td><span class="task-chip sol_tig">Sol.TIG</span></td><td>ADRIA</td><td>6.0h</td><td>31/03</td><td><span class="badge green">🟢 Ok</span></td></tr>
+          <tr><td>252411</td><td>000.147.180</td><td><span class="task-chip muntatge">Muntatge</span></td><td>VICTOR</td><td>24.0h</td><td>03/04</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>252411</td><td>000.147.280</td><td><span class="task-chip tall">Tall</span></td><td>BABA</td><td>36.0h</td><td>07/04</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>252411</td><td>000.147.280</td><td><span class="task-chip doblat">Doblat</span></td><td>AZIZ</td><td>52.8h</td><td>09/04</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr><td>252411</td><td>000.147.280</td><td><span class="task-chip sol_tig">Sol.TIG</span></td><td>ADRIA</td><td>36.0h</td><td>06/04</td><td><span class="badge red">🔴 Retard</span></td></tr>
+          <tr style="background:rgba(255,77,106,0.05)"><td>252411</td><td>000.147.280</td><td><span class="task-chip muntatge">Muntatge</span></td><td>PEP+VICTOR</td><td>163.2h ⚠️</td><td>30/04</td><td><span class="badge red">🔴 COLL AMPOLLA</span></td></tr>
+          <tr><td>260304</td><td>000.131.002</td><td><span class="task-chip tall">Tall</span></td><td>BABA</td><td>0.3h</td><td>07/04</td><td><span class="badge yellow">🟡 Just</span></td></tr>
+          <tr><td>260304</td><td>000.131.010</td><td><span class="task-chip sol_tig">Sol.TIG</span></td><td>ADRIA</td><td>5.8h</td><td>31/03</td><td><span class="badge green">🟢 Ok</span></td></tr>
+          <tr><td>260304</td><td>000.131.015</td><td><span class="task-chip muntatge">Muntatge</span></td><td>PEP</td><td>14.2h</td><td>06/04</td><td><span class="badge green">🟢 Ok</span></td></tr>
+          <tr><td>251748</td><td>000.112.781</td><td><span class="task-chip sol_fil">Sol.Fil</span></td><td>ADRIA</td><td>36.3h</td><td>09/04</td><td><span class="badge green">🟢 Ok</span></td></tr>
+          <tr><td>251748</td><td>000.147.291</td><td><span class="task-chip muntatge">Muntatge</span></td><td>VICTOR</td><td>72.5h</td><td>21/04</td><td><span class="badge green">🟢 Ok</span></td></tr>
+          <tr><td>260272</td><td>000.301.411</td><td><span class="task-chip munt_plastic">M.Plàstic</span></td><td>ALEX</td><td>3.8h</td><td>14/04</td><td><span class="badge green">🟢 Ok</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- =========== GANTT =========== -->
+    <div class="section" id="sec-gantt">
+      <div class="section-header">
+        <h2>Diagrama de Gantt</h2>
+        <p>Visualització temporal de comandes i fases per setmana</p>
+      </div>
+
+      <div class="cards-row">
+        <div class="kpi-card" style="padding:12px 16px;flex:none;background:rgba(255,77,106,0.1);border-color:rgba(255,77,106,0.3)">
+          <span style="color:var(--red);font-size:12px;font-family:var(--mono)">■ 260288 FAVEGA</span>
+        </div>
+        <div class="kpi-card" style="padding:12px 16px;flex:none;background:rgba(255,153,0,0.1);border-color:rgba(255,153,0,0.3)">
+          <span style="color:#ff9900;font-size:12px;font-family:var(--mono)">■ 252411 FAVEGA</span>
+        </div>
+        <div class="kpi-card" style="padding:12px 16px;flex:none;background:rgba(255,204,68,0.1);border-color:rgba(255,204,68,0.3)">
+          <span style="color:var(--yellow);font-size:12px;font-family:var(--mono)">■ 260304 GANAPEN</span>
+        </div>
+        <div class="kpi-card" style="padding:12px 16px;flex:none;background:rgba(74,158,255,0.1);border-color:rgba(74,158,255,0.3)">
+          <span style="color:var(--accent);font-size:12px;font-family:var(--mono)">■ 251748 AGROPAL</span>
+        </div>
+        <div class="kpi-card" style="padding:12px 16px;flex:none;background:rgba(0,229,160,0.1);border-color:rgba(0,229,160,0.3)">
+          <span style="color:var(--green);font-size:12px;font-family:var(--mono)">■ 260272 RAESGRA</span>
+        </div>
+      </div>
+
+      <div id="ganttContainer"></div>
+    </div>
+
+    <!-- =========== TREBALLADORS =========== -->
+    <div class="section" id="sec-treballadors">
+      <div class="section-header">
+        <h2>Càrrega per Treballador</h2>
+        <p>Utilització de cada treballador sobre el total de comandes actives (fins 27/06/2026)</p>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-head"><h3>Utilització per Treballador · Fins 27/06/2026</h3></div>
+        <div style="padding:24px 20px">
+          <div class="worker-bars" id="workerBars"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-head"><h3>Taula Detallada de Treballadors</h3></div>
+        <table>
+          <tr><th>Treballador</th><th>Habilitats Principals</th><th>Hores Assignades</th><th>Hores Disponibles</th><th>Utilització</th><th>Estat</th></tr>
+          <tr>
+            <td><strong>BABA</strong></td><td><span class="task-chip tall">Tall ★10</span> <span class="task-chip doblat">Doblat ★5</span></td>
+            <td style="font-family:var(--mono)">84.7h</td><td style="font-family:var(--mono)">507h</td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:100px"><div class="bar-fill green" style="width:16.7%"></div></div><span style="font-family:var(--mono);font-size:11px;color:var(--green)">16.7%</span></div></td>
+            <td><span class="badge green">✓ OK</span></td>
+          </tr>
+          <tr>
+            <td><strong>AZIZ</strong></td><td><span class="task-chip doblat">Doblat ★10</span> <span class="task-chip tall">Tall ★5</span></td>
+            <td style="font-family:var(--mono)">83.3h</td><td style="font-family:var(--mono)">507h</td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:100px"><div class="bar-fill green" style="width:16.4%"></div></div><span style="font-family:var(--mono);font-size:11px;color:var(--green)">16.4%</span></div></td>
+            <td><span class="badge green">✓ OK</span></td>
+          </tr>
+          <tr>
+            <td><strong>SALIU</strong></td><td><span class="task-chip doblat">Doblat ★8</span></td>
+            <td style="font-family:var(--mono)">70.9h</td><td style="font-family:var(--mono)">507h</td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:100px"><div class="bar-fill green" style="width:14%"></div></div><span style="font-family:var(--mono);font-size:11px;color:var(--green)">14.0%</span></div></td>
+            <td><span class="badge green">✓ OK</span></td>
+          </tr>
+          <tr>
+            <td><strong>DAVID</strong></td><td><span class="task-chip sol_robot">Sol.Robot ★10</span> <span class="task-chip sol_fil">Sol.Fil ★5</span></td>
+            <td style="font-family:var(--mono)">35.1h</td><td style="font-family:var(--mono)">507h</td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:100px"><div class="bar-fill green" style="width:6.9%"></div></div><span style="font-family:var(--mono);font-size:11px;color:var(--green)">6.9%</span></div></td>
+            <td><span class="badge green">✓ OK</span></td>
+          </tr>
+          <tr>
+            <td><strong>ADRIA</strong></td><td><span class="task-chip sol_fil">Sol.Fil ★10</span> <span class="task-chip sol_tig">Sol.TIG ★10</span></td>
+            <td style="font-family:var(--mono)">57.1h</td><td style="font-family:var(--mono)">507h</td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:100px"><div class="bar-fill green" style="width:11.3%"></div></div><span style="font-family:var(--mono);font-size:11px;color:var(--green)">11.3%</span></div></td>
+            <td><span class="badge green">✓ OK</span></td>
+          </tr>
+          <tr>
+            <td><strong>ALEX</strong></td><td><span class="task-chip munt_plastic">M.Plàstic ★10</span> <span class="task-chip sol_tig">Sol.TIG ★6</span> <span class="task-chip muntatge">Muntatge ★5</span></td>
+            <td style="font-family:var(--mono)">83.6h</td><td style="font-family:var(--mono)">507h</td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:100px"><div class="bar-fill green" style="width:16.5%"></div></div><span style="font-family:var(--mono);font-size:11px;color:var(--green)">16.5%</span></div></td>
+            <td><span class="badge green">✓ OK</span></td>
+          </tr>
+          <tr>
+            <td><strong>ALI</strong></td><td><span class="task-chip sol_fil">Sol.Fil ★8</span> <span class="task-chip sol_tig">Sol.TIG ★8</span></td>
+            <td style="font-family:var(--mono)">53.9h</td><td style="font-family:var(--mono)">507h</td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:100px"><div class="bar-fill green" style="width:10.6%"></div></div><span style="font-family:var(--mono);font-size:11px;color:var(--green)">10.6%</span></div></td>
+            <td><span class="badge green">✓ OK</span></td>
+          </tr>
+          <tr>
+            <td><strong>PEP</strong></td><td><span class="task-chip muntatge">Muntatge ★10</span> <span class="task-chip munt_plastic">M.Plàstic ★5</span></td>
+            <td style="font-family:var(--mono)">117.8h</td><td style="font-family:var(--mono)">507h</td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:100px"><div class="bar-fill yellow" style="width:23.2%"></div></div><span style="font-family:var(--mono);font-size:11px;color:var(--yellow)">23.2%</span></div></td>
+            <td><span class="badge yellow">⚠ Vigilar</span></td>
+          </tr>
+          <tr style="background:rgba(255,204,68,0.04)">
+            <td><strong>VICTOR</strong></td><td><span class="task-chip muntatge">Muntatge ★10</span></td>
+            <td style="font-family:var(--mono)">164.7h</td><td style="font-family:var(--mono)">507h</td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:100px"><div class="bar-fill yellow" style="width:32.5%"></div></div><span style="font-family:var(--mono);font-size:11px;color:var(--yellow)">32.5%</span></div></td>
+            <td><span class="badge yellow">⚠ Més càrrega</span></td>
+          </tr>
+        </table>
+      </div>
+      <div class="alert yellow">
+        <div class="alert-icon">💡</div>
+        <div class="alert-body">
+          <div class="alert-title">Tots els treballadors per sota del 90% de càrrega màxima recomanada</div>
+          <div class="alert-text">Globalment la utilització és baixa (6-33%). Però el coll d'ampolla és el MUNTATGE concentrat en PEP i VICTOR, que no tenen prou hores per cobrir les 357h de muntatge necessàries als terminis requerits. S'hauria de considerar formar ALI o SALIU en muntatge.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========== HABILITATS =========== -->
+    <div class="section" id="sec-habilitats">
+      <div class="section-header">
+        <h2>Càrrega per Habilitat</h2>
+        <p>Hores requerides per tasca vs capacitat disponible (treballadors amb habilitat > 0)</p>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-head"><h3>Matriu Habilitats · Puntuació per Treballador</h3></div>
+        <table>
+          <tr><th>Treballador</th><th>Tall</th><th>Doblat</th><th>Sol.Fil</th><th>Sol.Robot</th><th>Sol.TIG</th><th>Muntatge</th><th>M.Plàstic</th></tr>
+          <tr><td><strong>BABA</strong></td><td style="color:var(--accent);font-family:var(--mono)">★10</td><td style="color:var(--yellow);font-family:var(--mono)">★5</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td></tr>
+          <tr><td><strong>AZIZ</strong></td><td style="color:var(--yellow);font-family:var(--mono)">★5</td><td style="color:var(--accent);font-family:var(--mono)">★10</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td></tr>
+          <tr><td><strong>SALIU</strong></td><td style="color:var(--text2)">—</td><td style="color:var(--green);font-family:var(--mono)">★8</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td></tr>
+          <tr><td><strong>DAVID</strong></td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--yellow);font-family:var(--mono)">★5</td><td style="color:var(--accent);font-family:var(--mono)">★10</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td></tr>
+          <tr><td><strong>ADRIA</strong></td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--accent);font-family:var(--mono)">★10</td><td style="color:var(--text2)">—</td><td style="color:var(--accent);font-family:var(--mono)">★10</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td></tr>
+          <tr><td><strong>ALEX</strong></td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--green);font-family:var(--mono)">★6</td><td style="color:var(--yellow);font-family:var(--mono)">★5</td><td style="color:var(--accent);font-family:var(--mono)">★10</td></tr>
+          <tr><td><strong>ALI</strong></td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--green);font-family:var(--mono)">★8</td><td style="color:var(--text2)">—</td><td style="color:var(--green);font-family:var(--mono)">★8</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td></tr>
+          <tr><td><strong>PEP</strong></td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">★2</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">★3</td><td style="color:var(--accent);font-family:var(--mono)">★10</td><td style="color:var(--yellow);font-family:var(--mono)">★5</td></tr>
+          <tr><td><strong>VICTOR</strong></td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--text2)">—</td><td style="color:var(--accent);font-family:var(--mono)">★10</td><td style="color:var(--text2)">—</td></tr>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-head"><h3>Hores Requerides vs Disponibles per Habilitat</h3><span class="table-hint">Fins 27/06/2026 · 9 treballadors</span></div>
+        <table>
+          <tr><th>Habilitat</th><th>Treballadors Capacitats</th><th>Hores Requerides</th><th>Hores Disponibles</th><th>Diferència</th><th>Utilització %</th></tr>
+          <tr>
+            <td><span class="task-chip tall">Tall</span></td>
+            <td style="color:var(--text2);font-size:12px">BABA(★10), AZIZ(★5)</td>
+            <td style="font-family:var(--mono)">87.3h</td><td style="font-family:var(--mono)">1014h</td>
+            <td><span class="skill-diff ok">+926.7h ✓</span></td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:80px"><div class="bar-fill green" style="width:8.6%"></div></div><span style="font-family:var(--mono);font-size:11px">8.6%</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="task-chip doblat">Doblat</span></td>
+            <td style="color:var(--text2);font-size:12px">AZIZ(★10), SALIU(★8), BABA(★5)</td>
+            <td style="font-family:var(--mono)">151.6h</td><td style="font-family:var(--mono)">1521h</td>
+            <td><span class="skill-diff ok">+1369.4h ✓</span></td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:80px"><div class="bar-fill green" style="width:10%"></div></div><span style="font-family:var(--mono);font-size:11px">10.0%</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="task-chip sol_fil">Sol. Fil</span></td>
+            <td style="color:var(--text2);font-size:12px">ADRIA(★10), ALI(★8), DAVID(★5)</td>
+            <td style="font-family:var(--mono)">64.3h</td><td style="font-family:var(--mono)">1521h</td>
+            <td><span class="skill-diff ok">+1456.7h ✓</span></td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:80px"><div class="bar-fill green" style="width:4.2%"></div></div><span style="font-family:var(--mono);font-size:11px">4.2%</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="task-chip sol_robot">Sol. Robot</span></td>
+            <td style="color:var(--text2);font-size:12px">DAVID(★10)</td>
+            <td style="font-family:var(--mono)">11.3h</td><td style="font-family:var(--mono)">507h</td>
+            <td><span class="skill-diff ok">+495.7h ✓</span></td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:80px"><div class="bar-fill green" style="width:2.2%"></div></div><span style="font-family:var(--mono);font-size:11px">2.2%</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="task-chip sol_tig">Sol. TIG</span></td>
+            <td style="color:var(--text2);font-size:12px">ADRIA(★10), ALI(★8), ALEX(★6)</td>
+            <td style="font-family:var(--mono)">76.1h</td><td style="font-family:var(--mono)">1521h</td>
+            <td><span class="skill-diff ok">+1444.9h ✓</span></td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:80px"><div class="bar-fill green" style="width:5%"></div></div><span style="font-family:var(--mono);font-size:11px">5.0%</span></div></td>
+          </tr>
+          <tr style="background:rgba(255,204,68,0.04)">
+            <td><span class="task-chip muntatge">Muntatge</span></td>
+            <td style="color:var(--text2);font-size:12px">PEP(★10), VICTOR(★10), ALEX(★5)</td>
+            <td style="font-family:var(--mono)">356.7h ⚠️</td><td style="font-family:var(--mono)">1521h</td>
+            <td><span class="skill-diff ok">+1164.3h</span></td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:80px"><div class="bar-fill yellow" style="width:23.5%"></div></div><span style="font-family:var(--mono);font-size:11px;color:var(--yellow)">23.5%</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="task-chip munt_plastic">M. Plàstic</span></td>
+            <td style="color:var(--text2);font-size:12px">ALEX(★10), PEP(★5)</td>
+            <td style="font-family:var(--mono)">3.8h</td><td style="font-family:var(--mono)">1014h</td>
+            <td><span class="skill-diff ok">+1010.2h ✓</span></td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:80px"><div class="bar-fill green" style="width:0.4%"></div></div><span style="font-family:var(--mono);font-size:11px">0.4%</span></div></td>
+          </tr>
+        </table>
+      </div>
+      <div class="alert yellow">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <div class="alert-title">Muntatge: coll d'ampolla temporal, no estructural</div>
+          <div class="alert-text">La capacitat global de muntatge (1521h) supera la demanda (357h). El problema és la concentració de demanda a les primeres setmanes d'abril per la comanda 252411 (163h de muntatge sol). Globalment hi ha capacitat suficient, però cal distribuir millor les dates.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========== PLA DIA A DIA =========== -->
+    <div class="section" id="sec-plandia">
+      <div class="section-header">
+        <h2>Planificació Dia a Dia</h2>
+        <p>Detall de tasques assignades per treballador cada dia laborable</p>
+      </div>
+
+      <div class="date-filter-row" id="weekFilter"></div>
+      <div id="dayPlanGrid"></div>
+    </div>
+
+    <!-- =========== RECOMANACIONS =========== -->
+    <div class="section" id="sec-recomanacions">
+      <div class="section-header">
+        <h2>Recomanacions i Accions</h2>
+        <p>Anàlisi i propostes per complir els terminis i optimitzar els recursos</p>
+      </div>
+
+      <div class="alert red">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-body">
+          <div class="alert-title">ACCIÓ IMMEDIATA: Contactar FAVEGA per comanda 260288</div>
+          <div class="alert-text">La data d'entrega del 26/03 ja ha passat. Finalització estimada el 30/03 (+4 dies). Cal comunicar el retard al client i acordar nova data. La comanda és petita (19h) — si es necessités, es podrien fer hores extres avui i demà per minimitzar el retard.</div>
+        </div>
+      </div>
+
+      <div class="alert red">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-body">
+          <div class="alert-title">ACCIÓ URGENT: Comanda 252411 — necessita reforç de muntatge</div>
+          <div class="alert-text">332h en 5 dies laborals és impossible. La tasca crítica és el Muntatge de la referència 000.147.280 (163h). Opcions: (1) Formar ALI o SALIU en muntatge bàsic (+40h disponibles/persona), (2) Contractar treballador temporal de muntatge, (3) Negociar nova data d'entrega amb FAVEGA (realista: 30/04 amb recursos actuals).</div>
+        </div>
+      </div>
+
+      <div class="alert yellow">
+        <div class="alert-icon">💡</div>
+        <div class="alert-body">
+          <div class="alert-title">PROPOSTA: Formar ALI en Muntatge (habilitat 0 → objectiu 5+)</div>
+          <div class="alert-text">ALI ara té habilitat 0 en muntatge però 507h disponibles. Si s'entrena 2-3 setmanes amb PEP o VICTOR, podria cobrir tasques de muntatge senzilles. Això alliberaria capacitat per les comandes de muntatge intens. Retorn d'inversió alt.</div>
+        </div>
+      </div>
+
+      <div class="alert yellow">
+        <div class="alert-icon">💡</div>
+        <div class="alert-body">
+          <div class="alert-title">PROPOSTA: DAVID té molta capacitat lliure (Soldadura Robot)</div>
+          <div class="alert-text">DAVID utilitza només el 6.9% de la seva capacitat. És l'únic amb habilitat de Soldadura Robot (★10). Podria assumir tasques de Soldadura Fil (★5) per alleugerir ADRIA o ALI quan convingui.</div>
+        </div>
+      </div>
+
+      <div class="alert green">
+        <div class="alert-icon">✅</div>
+        <div class="alert-body">
+          <div class="alert-title">BONA NOTÍCIA: Comandes 251748 i 260272 molt ben cobertes</div>
+          <div class="alert-text">AGROPAL (329h, entrega 29/05) s'acabaria el 21/04 — 38 dies de marge. RAESGRA (8h, entrega 27/06) s'acabaria el 14/04 — 74 dies de marge. Amb els recursos actuals, es pot prioritzar resoldre 252411 i 260288 sense comprometre les altres.</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-head"><h3>Pla d'Acció Prioritzat</h3></div>
+        <table>
+          <tr><th>Prioritat</th><th>Acció</th><th>Responsable</th><th>Termini</th><th>Impacte</th></tr>
+          <tr>
+            <td><span class="badge red">P1</span></td>
+            <td>Comunicar retard comanda 260288 a FAVEGA</td>
+            <td>Direcció</td><td>Avui 28/03</td>
+            <td>Gestió relació client</td>
+          </tr>
+          <tr>
+            <td><span class="badge red">P2</span></td>
+            <td>Negociar data nova comanda 252411 (proposta: 30/04)</td>
+            <td>Direcció</td><td>28-29/03</td>
+            <td>Evitar compromís impossible</td>
+          </tr>
+          <tr>
+            <td><span class="badge red">P3</span></td>
+            <td>Valorar hores extres PEP+VICTOR setmanes 14-17</td>
+            <td>Cap producció</td><td>30/03</td>
+            <td>Avançar muntatge 252411</td>
+          </tr>
+          <tr>
+            <td><span class="badge yellow">P4</span></td>
+            <td>Iniciar formació ALI en muntatge bàsic</td>
+            <td>PEP (mentor)</td><td>Setmana 14</td>
+            <td>+507h capacitat muntatge futura</td>
+          </tr>
+          <tr>
+            <td><span class="badge yellow">P5</span></td>
+            <td>Monitorar comanda 260304 diàriament (0 marge)</td>
+            <td>Cap producció</td><td>Fins 08/04</td>
+            <td>Evitar retard GANAPEN</td>
+          </tr>
+          <tr>
+            <td><span class="badge green">P6</span></td>
+            <td>Revisar capacitat per noves comandes (sobra capacitat)</td>
+            <td>Vendes</td><td>Abril</td>
+            <td>Aprofitar capacitat lliure</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ============ NAVIGATION ============
+const sections = {
+  'dashboard': 'Dashboard · Resum Executiu',
+  'comandes': 'Comandes · Estat i Detall',
+  'detall': 'Detall per Tasca i Referència',
+  'gantt': 'Diagrama de Gantt',
+  'treballadors': 'Càrrega per Treballador',
+  'habilitats': 'Càrrega per Habilitat',
+  'plandia': 'Planificació Dia a Dia',
+  'recomanacions': 'Recomanacions i Accions',
+};
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelector(`[onclick="showSection('${id}')"]`).classList.add('active');
+  document.getElementById('topbar-title').textContent = sections[id];
+}
+
+function showTab(group, tab) {
+  document.querySelectorAll(`#sec-${group} .tab-btn`).forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`#sec-${group} .tab-pane`).forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(group + '-' + tab).classList.add('active');
+}
+
+// ============ GANTT ============
+const today = '2026-03-28';
+const ganttDays = [];
+const ganttStart = new Date('2026-03-28');
+const ganttEnd = new Date('2026-05-02');
+for (let d = new Date(ganttStart); d <= ganttEnd; d.setDate(d.getDate()+1)) {
+  ganttDays.push(new Date(d));
+}
+
+const ganttData = [
+  { label: '260288 · FAVEGA', sub: 'Comanda completa', cmd: '260288', start: '2026-03-28', end: '2026-03-30', deadline: '2026-03-26' },
+  { label: '252411 · Tall', sub: '000.147.280', cmd: '252411', start: '2026-03-30', end: '2026-04-07', deadline: '2026-04-02' },
+  { label: '252411 · Doblat', sub: '000.147.280', cmd: '252411', start: '2026-03-30', end: '2026-04-09', deadline: '2026-04-02' },
+  { label: '252411 · Sol.TIG', sub: '000.147.280', cmd: '252411', start: '2026-03-30', end: '2026-04-06', deadline: '2026-04-02' },
+  { label: '252411 · Muntatge', sub: '000.147.280 ⚠️', cmd: '252411', start: '2026-03-30', end: '2026-04-30', deadline: '2026-04-02' },
+  { label: '260304 · GANAPEN', sub: 'Comanda completa', cmd: '260304', start: '2026-03-28', end: '2026-04-08', deadline: '2026-04-08' },
+  { label: '251748 · Tall+Doblat', sub: 'AGROPAL', cmd: '251748', start: '2026-03-28', end: '2026-04-15', deadline: '2026-05-29' },
+  { label: '251748 · Soldadura', sub: 'Fil+Robot+TIG', cmd: '251748', start: '2026-03-28', end: '2026-04-09', deadline: '2026-05-29' },
+  { label: '251748 · Muntatge', sub: 'AGROPAL', cmd: '251748', start: '2026-03-28', end: '2026-04-21', deadline: '2026-05-29' },
+  { label: '260272 · RAESGRA', sub: 'Comanda completa', cmd: '260272', start: '2026-03-28', end: '2026-04-14', deadline: '2026-06-27' },
+];
+
+function buildGantt() {
+  const container = document.getElementById('ganttContainer');
+  const totalDays = ganttDays.length;
+
+  let html = `<div class="gantt-wrap">
+    <div class="gantt-controls">
+      <h3>Gantt · 28/03 – 02/05/2026</h3>
+      <span style="font-size:11px;color:var(--text2);font-family:var(--mono)">Línia roja = data entrega</span>
+    </div>
+    <div class="gantt-body"><div class="gantt-grid">`;
+
+  // Header
+  html += `<div class="gantt-header-row">
+    <div class="gantt-label-col">Comanda / Fase</div>
+    <div class="gantt-days">`;
+  ganttDays.forEach(d => {
+    const isWE = d.getDay() === 0 || d.getDay() === 6;
+    const isToday = d.toISOString().slice(0,10) === today;
+    const label = d.getDate() + '/' + (d.getMonth()+1);
+    html += `<div class="gantt-day-header${isWE?' weekend':''}${isToday?' today':''}">${isWE?'':label}</div>`;
+  });
+  html += `</div></div>`;
+
+  // Rows
+  ganttData.forEach(row => {
+    const startDate = new Date(row.start);
+    const endDate = new Date(row.end);
+    const deadlineDate = new Date(row.deadline);
+
+    const startIdx = Math.max(0, Math.round((startDate - ganttStart) / 86400000));
+    const endIdx = Math.min(totalDays-1, Math.round((endDate - ganttStart) / 86400000));
+    const dlIdx = Math.round((deadlineDate - ganttStart) / 86400000);
+
+    const barLeft = (startIdx / totalDays * 100).toFixed(2);
+    const barWidth = Math.max(0.5, ((endIdx - startIdx + 1) / totalDays * 100)).toFixed(2);
+
+    html += `<div class="gantt-row">
+      <div class="gantt-row-label">
+        <div class="row-main">${row.label}</div>
+        <div class="row-sub">${row.sub}</div>
+      </div>
+      <div class="gantt-cells">`;
+
+    ganttDays.forEach((d, i) => {
+      const isWE = d.getDay() === 0 || d.getDay() === 6;
+      const isToday2 = d.toISOString().slice(0,10) === today;
+      html += `<div class="gantt-cell${isWE?' weekend':''}${isToday2?' today-col':''}"></div>`;
+    });
+
+    html += `<div class="gantt-bar c${row.cmd}" style="left:${barLeft}%;width:${barWidth}%;">${row.label.split('·')[0].trim()}</div>`;
+
+    if (dlIdx >= 0 && dlIdx < totalDays) {
+      const dlLeft = (dlIdx / totalDays * 100).toFixed(2);
+      html += `<div class="gantt-deadline" style="left:${dlLeft}%"><div class="gantt-deadline-label">↑ Entrega</div></div>`;
+    }
+
+    html += `</div></div>`;
+  });
+
+  html += `</div></div></div>`;
+  container.innerHTML = html;
+}
+
+// ============ DAY PLAN ============
+const dayPlanData = [
+  { date: '2026-03-30', day: 'Dilluns', workers: [
+    { name: 'BABA', tasks: [{cmd:'260288',task:'tall',hrs:'1.3h'},{cmd:'252411',task:'tall',hrs:'5.7h'}] },
+    { name: 'AZIZ', tasks: [{cmd:'260288',task:'doblat',hrs:'2.4h'},{cmd:'252411',task:'doblat',hrs:'5.6h'}] },
+    { name: 'SALIU', tasks: [{cmd:'252411',task:'doblat',hrs:'7.2h'}] },
+    { name: 'DAVID', tasks: [{cmd:'251748',task:'sol_robot',hrs:'7.2h'}] },
+    { name: 'ADRIA', tasks: [{cmd:'260288',task:'sol_tig',hrs:'2.4h'},{cmd:'251748',task:'sol_fil',hrs:'5.6h'}] },
+    { name: 'ALEX', tasks: [{cmd:'252411',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'ALI', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'PEP', tasks: [{cmd:'260304',task:'muntatge',hrs:'7.2h'}] },
+    { name: 'VICTOR', tasks: [{cmd:'260288',task:'muntatge',hrs:'3.2h'},{cmd:'252411',task:'muntatge',hrs:'4.0h'}] },
+  ]},
+  { date: '2026-03-31', day: 'Dimarts', workers: [
+    { name: 'BABA', tasks: [{cmd:'252411',task:'tall',hrs:'7.2h'}] },
+    { name: 'AZIZ', tasks: [{cmd:'252411',task:'doblat',hrs:'7.2h'}] },
+    { name: 'SALIU', tasks: [{cmd:'252411',task:'doblat',hrs:'7.2h'}] },
+    { name: 'DAVID', tasks: [{cmd:'251748',task:'sol_robot',hrs:'4.1h'},{cmd:'251748',task:'sol_fil',hrs:'3.1h'}] },
+    { name: 'ADRIA', tasks: [{cmd:'260304',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'ALEX', tasks: [{cmd:'252411',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'ALI', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'PEP', tasks: [{cmd:'260304',task:'muntatge',hrs:'7.2h'}] },
+    { name: 'VICTOR', tasks: [{cmd:'252411',task:'muntatge',hrs:'7.2h'}] },
+  ]},
+  { date: '2026-04-01', day: 'Dimecres', workers: [
+    { name: 'BABA', tasks: [{cmd:'252411',task:'tall',hrs:'7.2h'}] },
+    { name: 'AZIZ', tasks: [{cmd:'252411',task:'doblat',hrs:'7.2h'}] },
+    { name: 'SALIU', tasks: [{cmd:'252411',task:'doblat',hrs:'7.2h'}] },
+    { name: 'DAVID', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'ADRIA', tasks: [{cmd:'252411',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'ALEX', tasks: [{cmd:'252411',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'ALI', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'PEP', tasks: [{cmd:'260304',task:'muntatge',hrs:'7.2h'}] },
+    { name: 'VICTOR', tasks: [{cmd:'252411',task:'muntatge',hrs:'7.2h'}] },
+  ]},
+  { date: '2026-04-02', day: 'Dijous', workers: [
+    { name: 'BABA', tasks: [{cmd:'252411',task:'tall',hrs:'7.2h'}] },
+    { name: 'AZIZ', tasks: [{cmd:'252411',task:'doblat',hrs:'7.2h'}] },
+    { name: 'SALIU', tasks: [{cmd:'251748',task:'doblat',hrs:'7.2h'}] },
+    { name: 'DAVID', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'ADRIA', tasks: [{cmd:'252411',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'ALEX', tasks: [{cmd:'251748',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'ALI', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'PEP', tasks: [{cmd:'260304',task:'muntatge',hrs:'7.2h'}] },
+    { name: 'VICTOR', tasks: [{cmd:'252411',task:'muntatge',hrs:'7.2h'}] },
+  ]},
+  { date: '2026-04-03', day: 'Divendres', workers: [
+    { name: 'BABA', tasks: [{cmd:'252411',task:'tall',hrs:'6.3h'}] },
+    { name: 'AZIZ', tasks: [{cmd:'251748',task:'tall',hrs:'6.3h'}] },
+    { name: 'SALIU', tasks: [{cmd:'251748',task:'doblat',hrs:'6.3h'}] },
+    { name: 'DAVID', tasks: [{cmd:'251748',task:'sol_fil',hrs:'6.3h'}] },
+    { name: 'ADRIA', tasks: [{cmd:'251748',task:'sol_fil',hrs:'6.3h'}] },
+    { name: 'ALEX', tasks: [{cmd:'251748',task:'sol_tig',hrs:'6.3h'}] },
+    { name: 'ALI', tasks: [{cmd:'251748',task:'sol_fil',hrs:'6.3h'}] },
+    { name: 'PEP', tasks: [{cmd:'260304',task:'muntatge',hrs:'6.3h'}] },
+    { name: 'VICTOR', tasks: [{cmd:'252411',task:'muntatge',hrs:'6.3h'}] },
+  ]},
+  { date: '2026-04-06', day: 'Dilluns', workers: [
+    { name: 'BABA', tasks: [{cmd:'252411',task:'tall',hrs:'7.2h'}] },
+    { name: 'AZIZ', tasks: [{cmd:'251748',task:'doblat',hrs:'7.2h'}] },
+    { name: 'SALIU', tasks: [{cmd:'251748',task:'doblat',hrs:'7.2h'}] },
+    { name: 'DAVID', tasks: [{cmd:'251748',task:'sol_robot',hrs:'7.2h'}] },
+    { name: 'ADRIA', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'ALEX', tasks: [{cmd:'251748',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'ALI', tasks: [{cmd:'251748',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'PEP', tasks: [{cmd:'260304',task:'muntatge',hrs:'7.2h'}] },
+    { name: 'VICTOR', tasks: [{cmd:'252411',task:'muntatge',hrs:'7.2h'}] },
+  ]},
+  { date: '2026-04-07', day: 'Dimarts', workers: [
+    { name: 'BABA', tasks: [{cmd:'252411',task:'tall',hrs:'7.2h'}] },
+    { name: 'AZIZ', tasks: [{cmd:'251748',task:'doblat',hrs:'7.2h'}] },
+    { name: 'SALIU', tasks: [{cmd:'251748',task:'doblat',hrs:'7.2h'}] },
+    { name: 'DAVID', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'ADRIA', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'ALEX', tasks: [{cmd:'251748',task:'muntatge',hrs:'7.2h'}] },
+    { name: 'ALI', tasks: [{cmd:'251748',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'PEP', tasks: [{cmd:'260304',task:'muntatge',hrs:'7.2h'}] },
+    { name: 'VICTOR', tasks: [{cmd:'252411',task:'muntatge',hrs:'7.2h'}] },
+  ]},
+  { date: '2026-04-08', day: 'Dimecres — ⚠️ Entrega 260304', workers: [
+    { name: 'BABA', tasks: [{cmd:'260304',task:'tall',hrs:'3.6h'},{cmd:'251748',task:'tall',hrs:'3.6h'}] },
+    { name: 'AZIZ', tasks: [{cmd:'251748',task:'doblat',hrs:'7.2h'}] },
+    { name: 'SALIU', tasks: [{cmd:'251748',task:'doblat',hrs:'7.2h'}] },
+    { name: 'DAVID', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'ADRIA', tasks: [{cmd:'251748',task:'sol_fil',hrs:'7.2h'}] },
+    { name: 'ALEX', tasks: [{cmd:'251748',task:'muntatge',hrs:'7.2h'}] },
+    { name: 'ALI', tasks: [{cmd:'251748',task:'sol_tig',hrs:'7.2h'}] },
+    { name: 'PEP', tasks: [{cmd:'251748',task:'muntatge',hrs:'7.2h'}] },
+    { name: 'VICTOR', tasks: [{cmd:'252411',task:'muntatge',hrs:'7.2h'}] },
+  ]},
+];
+
+const weeks = [
+  { label: 'Setmana 28/03', dates: ['2026-03-30','2026-03-31','2026-04-01','2026-04-02','2026-04-03'] },
+  { label: 'Setmana 06/04', dates: ['2026-04-06','2026-04-07','2026-04-08'] },
+];
+
+let activeWeek = 0;
+
+function buildDayPlan() {
+  const filterDiv = document.getElementById('weekFilter');
+  filterDiv.innerHTML = weeks.map((w,i) => `<button class="date-filter-btn${i===activeWeek?' active':''}" onclick="selectWeek(${i})">${w.label}</button>`).join('');
+
+  const gridDiv = document.getElementById('dayPlanGrid');
+  const activeDates = weeks[activeWeek].dates;
+  const days = dayPlanData.filter(d => activeDates.includes(d.date));
+
+  gridDiv.innerHTML = days.map(d => {
+    const totalHrs = d.workers.reduce((s,w) => s + w.tasks.reduce((s2,t) => s2 + parseFloat(t.hrs),0), 0);
+    return `<div class="day-card">
+      <div class="day-header">
+        <div>
+          <div class="day-date">${d.date.slice(8)}/${d.date.slice(5,7)}</div>
+          <div class="day-weekday">${d.day}</div>
+        </div>
+        <div class="day-total">${totalHrs.toFixed(1)}h assignades</div>
+      </div>
+      <div class="day-body">
+        ${d.workers.map(w => `
+          <div class="worker-day-row">
+            <div class="worker-day-name">${w.name}</div>
+            <div class="worker-day-tasks">
+              ${w.tasks.map(t => `<span class="task-chip ${t.task}" title="Comanda ${t.cmd}">${t.cmd.slice(-3)} ${t.task.replace('sol_','Sol.').replace('munt_plastic','M.Plàst.').replace('muntatge','Munt.')} ${t.hrs}</span>`).join('')}
+            </div>
+            <div class="worker-day-hrs">${w.tasks.reduce((s,t)=>s+parseFloat(t.hrs),0).toFixed(1)}h</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectWeek(i) {
+  activeWeek = i;
+  buildDayPlan();
+}
+
+// Init
+buildGantt();
+buildDayPlan();
+</script>
+</body>
+</html>
